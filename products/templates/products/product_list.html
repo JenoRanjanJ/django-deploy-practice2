@@ -1,0 +1,48 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Product Listing{% endblock %}
+
+{% block content %}
+<h2>Product Listing</h2>
+
+<form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="Search name or brand" value="{{ query }}">
+    <input type="number" name="min_price" placeholder="Min Price" value="{{ min_price }}">
+    <input type="number" name="max_price" placeholder="Max Price" value="{{ max_price }}">
+    <select name="available">
+        <option value="">Any</option>
+        <option value="true" {% if available == 'true' %}selected{% endif %}>Available</option>
+        <option value="false" {% if available == 'false' %}selected{% endif %}>Not Available</option>
+    </select>
+    <button type="submit">Search</button>
+</form>
+
+<p>Total Results: {{ total_results }}</p>
+
+<div class="product-grid">
+    {% for product in page_obj %}
+        <div class="product-card">
+            <h3>{{ product.name }}</h3>
+            <p>Brand: {{ product.brand }}</p>
+            <p>Price: ${{ product.price }}</p>
+            <p>Status: {% if product.is_available %}✅ Available{% else %}❌ Not Available{% endif %}</p>
+        </div>
+    {% empty %}
+        <p>No products found.</p>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if available %}&available={{ available }}{% endif %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if available %}&available={{ available }}{% endif %}">Previous</a>
+    {% endif %}
+
+    <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if available %}&available={{ available }}{% endif %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if available %}&available={{ available }}{% endif %}">Last</a>
+    {% endif %}
+</div>
+{% endblock %}
